@@ -27,7 +27,12 @@
   "extra_hosts": [
    "docs.google.com"
   ],
-  "debug": true
+  "debug": true,
+  "date_from_next_pages": [
+   "https://www.harmanli.bg/bg/pages/view/114"
+  ],
+  "rev": "2026-12-14-1",
+  "backfill": 200
  },
  {
   "name": "Община Ивайловград",

@@ -192,6 +192,7 @@ def sections(base, soup):
 
 
 PATS = []  # шаблони на връзките за текущия сайт (link_patterns)
+INFER_PAGES = set()  # страници със списък по възходящ ред на датите: недатираните получават датата на следващия датиран
 EXTRA_HOSTS = set()  # допълнителни домейни, чиито връзки приемаме (extra_hosts), напр. docs.google.com
 
 
@@ -227,6 +228,13 @@ def html_items(base, soup):
             continue
         idx[url] = len(out)
         out.append({"title": title, "url": url, "date": listing_date(a)})
+    if base.rstrip("/") in {p.rstrip("/") for p in INFER_PAGES}:
+        nxt = None
+        for it in reversed(out):  # списъкът е по възходящ ред: материал без дата не е по-нов от следващия датиран
+            if it["date"]:
+                nxt = it["date"]
+            elif nxt:
+                it["date"] = nxt
     return out
 
 
@@ -256,8 +264,9 @@ def find_items(site):
     global PATS
     pats = site.get("link_patterns")
     PATS = pats or []
-    global EXTRA_HOSTS
+    global EXTRA_HOSTS, INFER_PAGES
     EXTRA_HOSTS = set(site.get("extra_hosts", []))
+    INFER_PAGES = set(site.get("date_from_next_pages", []))
     items = _find_items(site)
     if pats:
         items = [i for i in items if any(p in i["url"] for p in pats)]
