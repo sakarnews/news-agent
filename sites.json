@@ -21,8 +21,13 @@
   "urls": [
    "https://www.harmanli.bg/bg/novini-i-sabitiya",
    "https://www.harmanli.bg/bg/targove-i-konkursi",
-   "https://www.harmanli.bg/bg/materiali-za-sesii"
-  ]
+   "https://www.harmanli.bg/bg/materiali-za-sesii",
+   "https://www.harmanli.bg/bg/pages/view/114"
+  ],
+  "extra_hosts": [
+   "docs.google.com"
+  ],
+  "debug": true
  },
  {
   "name": "Община Ивайловград",

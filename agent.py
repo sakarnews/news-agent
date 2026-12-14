@@ -192,6 +192,7 @@ def sections(base, soup):
 
 
 PATS = []  # шаблони на връзките за текущия сайт (link_patterns)
+EXTRA_HOSTS = set()  # допълнителни домейни, чиито връзки приемаме (extra_hosts), напр. docs.google.com
 
 
 def html_items(base, soup):
@@ -211,7 +212,7 @@ def html_items(base, soup):
             continue
         url = urldefrag(urljoin(root, href))[0]
         title = clean_title(re.sub(r"\s+", " ", a.get_text(" ", strip=True) or a.get("title", "")).strip())
-        if host(url) != host(base) or url.rstrip("/") == base.rstrip("/"):
+        if (host(url) != host(base) and host(url) not in EXTRA_HOSTS) or url.rstrip("/") == base.rstrip("/"):
             continue
         if PATS and any(p in url for p in PATS):
             if len(title) < 20:  # напр. „Прочети“ - взимаме текста на съседния блок
@@ -255,6 +256,8 @@ def find_items(site):
     global PATS
     pats = site.get("link_patterns")
     PATS = pats or []
+    global EXTRA_HOSTS
+    EXTRA_HOSTS = set(site.get("extra_hosts", []))
     items = _find_items(site)
     if pats:
         items = [i for i in items if any(p in i["url"] for p in pats)]
@@ -296,6 +299,12 @@ def fetch_article(url, text_date=False, use_meta=True, title=""):
     """Връща текста на страницата и датата ѝ на публикуване (ако се намери)."""
     empty = {"text": "", "date": None, "label": None}
     try:
+        gd = re.search(r"docs\.google\.com/document/d/([\w-]+)", url)
+        if gd:  # документ в Google Документи със споделена връзка: взимаме текста му
+            r = get(f"https://docs.google.com/document/d/{gd.group(1)}/export?format=txt")
+            if "text/plain" in r.headers.get("content-type", ""):
+                return {"text": re.sub(r"\s+", " ", r.text)[:3500], "date": None, "label": None}
+            return empty
         r = get(url)
         ctype = r.headers.get("content-type", "")
         if "pdf" in ctype or url.lower().endswith(".pdf"):
