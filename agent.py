@@ -714,6 +714,15 @@ def eop_tenders_run(site, news, have):
     return added
 
 
+def party_match(patterns, text):
+    """Дали страна по делото е публична институция: община, кмет, областна администрация, РИОСВ, РЗИ, училище, министерство и др."""
+    t = re.sub(r"\s+", " ", text.casefold())
+    for p in patterns:
+        if re.search(p, t):
+            return p
+    return None
+
+
 def acts_match(munis, text):
     """Дали страна по делото е община / общински съвет / кмет на община от списъка."""
     t = re.sub(r"\s+", " ", text.casefold())
@@ -761,6 +770,7 @@ def acts_pages(site, days=None):
 def acts_run(site, news, have):
     """Съдебни актове (определения/решения) със „Свали“, само по общините от списъка, за последната седмица."""
     munis = [m.casefold() for m in site.get("municipalities", [])]
+    kinds = [k.casefold() for k in site.get("only_kinds", [])]
     added = scanned = with_file = 0
     for kind, url in acts_pages(site):
         try:
@@ -771,7 +781,15 @@ def acts_run(site, news, have):
         with_file += len(rows)
         for r in rows:
             scanned += 1
-            muni = acts_match(munis, r["plaintiff"] + " ; " + r["defendant"]) if munis else "-"
+            parties_txt = r["plaintiff"] + " ; " + r["defendant"]
+            if munis:
+                muni = acts_match(munis, parties_txt)
+            elif site.get("party_patterns"):
+                muni = party_match(site["party_patterns"], parties_txt)
+            else:
+                muni = "-"
+            if kinds and (r["kind"] or "").casefold() not in kinds:
+                continue  # само избраните видове актове (напр. решение и определение), когато заявката е за всички видове
             if not muni or r["url"] in have or age_days(r["date"]) > MAX_AGE_DAYS:
                 continue
             tag = (r["kind"] or kind).lower()
