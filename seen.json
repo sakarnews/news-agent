@@ -1723,7 +1723,9 @@
   "https://www.lyubimets.org/index.php/news/8151-1-8",
   "https://www.lyubimets.org/index.php/news/8156-2026-12-21-12-59-41",
   "https://www.lyubimets.org/index.php/news/8157-970",
-  "https://www.lyubimets.org/index.php/news/8158-2026-12-23-09-51-45"
+  "https://www.lyubimets.org/index.php/news/8158-2026-12-23-09-51-45",
+  "https://www.lyubimets.org/index.php/news/8159-2026-12-26-11-09-23",
+  "https://www.lyubimets.org/index.php/news/8160-2026-12-26-11-09-48"
  ],
  "Община Стамболово": [
   "https://www.stambolovo.bg/bg/employees/structure",
@@ -2166,7 +2168,8 @@
   "https://www.mineralnibani.bg/aktualno/novini/koleden-bazar-organiziraha-v-obshtina-mineralni-bani",
   "https://www.mineralnibani.bg/aktualno/novini/koledari-shte-vlyazat-v-domovete-na-horata-ot-mineralni-bani",
   "https://www.mineralnibani.bg/aktualno/novini/napraviha-parva-kopka-na-vtori-etap-za-nov-vodoprovod-v-susam",
-  "https://www.mineralnibani.bg/aktualno/novini/koledari-pozdraviha-kmeta-na-obshtina-mineralni-bani"
+  "https://www.mineralnibani.bg/aktualno/novini/koledari-pozdraviha-kmeta-na-obshtina-mineralni-bani",
+  "https://www.mineralnibani.bg/aktualno/novini/kmetat-na-mineralni-bani-myumyun-iskender-otpravi-koleden-pozdrav"
  ],
  "_v2": true,
  "Окръжен съд: публични продажби": [
@@ -2439,7 +2442,7 @@
   "https://www.simeonovgrad.bg/article/read/id_main/96/type_id/5/id/2455"
  ],
  "_v5": true,
- "_slot": "2026-12-25 18:00",
+ "_slot": "2026-12-26 11:00",
  "_rev": {
   "Община Симеоновград": "2026-11-17-3",
   "Община Тополовград": "2026-11-25-5",
@@ -2994,5 +2997,5 @@
   "https://www.haskovo.bg/bg/novini/parkiraneto-v-sinya-zona-haskovo-prez-vsichki-praznichni-dni-shte-bade-bezplatno-gradskiyat-transport-shte-raboti-s-praznichno-razpisanie",
   "https://www.haskovo.bg/bg/novini/uvedomlenie-ot-obshtinska-danachna-direktsiya-haskovo"
  ],
- "_slot_slow": "2026-12-25 18:00"
+ "_slot_slow": "2026-12-26 11:00"
 }
