@@ -444,5 +444,100 @@
       "фонд .*земеделие",
       "(?<!\\w)дфз(?!\\w)"
     ]
+  },
+  {
+    "name": "Journalismfund Europe – грантове",
+    "group": "funding",
+    "url": "https://www.journalismfund.eu/",
+    "urls": [
+      "https://www.journalismfund.eu/grants",
+      "https://www.journalismfund.eu/news"
+    ],
+    "max_age": 120,
+    "backfill": 20,
+    "max_new": 10
+  },
+  {
+    "name": "European Journalism Centre – финансиране",
+    "group": "funding",
+    "url": "https://ejc.net/",
+    "urls": [
+      "https://ejc.net/funding"
+    ],
+    "max_age": 120,
+    "backfill": 20,
+    "max_new": 10
+  },
+  {
+    "name": "ЕК „Цифрова стратегия“ – покани (медии)",
+    "group": "funding",
+    "url": "https://digital-strategy.ec.europa.eu/en/funding",
+    "urls": [
+      "https://digital-strategy.ec.europa.eu/en/funding"
+    ],
+    "keywords": [
+      "media",
+      "journalis",
+      "news"
+    ],
+    "max_age": 120,
+    "backfill": 20,
+    "max_new": 10
+  },
+  {
+    "name": "Работилница за граждански инициативи – конкурси",
+    "group": "funding",
+    "url": "https://frgi.bg/",
+    "urls": [
+      "https://frgi.bg/konkursi/"
+    ],
+    "max_age": 120,
+    "backfill": 15,
+    "max_new": 10
+  },
+  {
+    "name": "Български дарителски форум – новини",
+    "group": "funding",
+    "url": "https://dfbulgaria.org/",
+    "urls": [
+      "https://dfbulgaria.org/novini/"
+    ],
+    "max_age": 60,
+    "backfill": 15,
+    "max_new": 10
+  },
+  {
+    "name": "Фондация „Америка за България“ – покани",
+    "group": "funding",
+    "url": "https://us4bg.org/",
+    "urls": [
+      "https://us4bg.org/requests-for-proposals/"
+    ],
+    "max_age": 120,
+    "backfill": 15,
+    "max_new": 10
+  },
+  {
+    "name": "FundsforNGOs – медии (Европа)",
+    "group": "funding",
+    "url": "https://www2.fundsforngos.org/category/media/",
+    "urls": [
+      "https://www2.fundsforngos.org/category/media/"
+    ],
+    "keywords": [
+      "Europe",
+      "European",
+      "EU ",
+      "EU-",
+      "Bulgaria",
+      "Balkan",
+      "Eastern Europe",
+      "Central Europe",
+      "Европ",
+      "Бълг"
+    ],
+    "max_age": 60,
+    "backfill": 20,
+    "max_new": 15
   }
 ]
