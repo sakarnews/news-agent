@@ -104,6 +104,16 @@ h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;margin:0}
 .jb.hd{font-size:13px;color:var(--mu);border-top:0;padding:0 0 6px}.jb b{font-weight:600}.jb small{color:var(--mu)}
 .jb a.btn{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:#1d4ed8;text-decoration:none;font-size:14px;background:#fff}
 @media(max-width:900px){.jb{grid-template-columns:1fr auto}.jb.hd{display:none}}
+.fund{padding:24px;display:flex;flex-direction:column;gap:12px}
+.fund .hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}.fund h2{margin:0}
+.fund .hd small{color:var(--mu)}
+.fl{display:flex;flex-direction:column;gap:10px}
+.pr{border-radius:999px;padding:2px 10px;font-weight:700;font-size:12.5px}
+.pr.p1{background:#E8F3EC;color:var(--green)}.pr.p2{background:#FFF4E0;color:#8A5A00}.pr.p3{background:#F0EEE6;color:var(--mu)}
+.dl{font-weight:700;color:var(--tx)}.dl.soon{color:var(--red)}
+.fx{color:var(--mu);font-size:13px}
+.fctl{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}.fctl select{min-height:44px;padding:0 12px;border:1px solid #D3D0C4;border-radius:12px;background:#fff;color:var(--tx)}
+.srcgrp{margin:22px 0 8px;font-size:17px}
 </style>
 </head>
 <body>
@@ -139,6 +149,10 @@ h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;margin:0}
   </div>
   <aside class="card side2"><h2>Журналистически теми</h2><p>Тук се копират публикациите, отбелязани като интересни. Стоят 7 дни, после изчезват.</p><div id="mini"></div></aside>
  </section>
+ <section class="card fund" id="fundbox">
+  <div class="hd"><h2>Финансиране за медии</h2><small>Отворени покани, подбрани от Claude за Сакарнюз</small></div>
+  <div class="fl" id="fundmini"><div class="item">Зареждане...</div></div>
+ </section>
  <section class="card team"><div style="flex:1 1 220px"><h2>Екипът на Сакарнюз</h2><small>Хората, които правят новините</small></div>
   <div class="people">
    <div class="pp"><img src="ivan.jpg" alt="Иван">Иван</div>
@@ -152,6 +166,13 @@ h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;margin:0}
  <h1>Журналистически теми</h1>
  <p class="note">Публикациите, които сте отбелязали като интересни. Пазят се в този браузър, на това устройство.</p>
  <div id="topics"></div>
+</section>
+
+<section id="v-fund" class="card page" hidden>
+ <h1>Финансиране за медии</h1>
+ <p class="note">Отворени покани, грантове и програми за медии и журналистика в България и ЕС. Агентът ги проверява при всяко обхождане, а Claude преценява колко са подходящи за регионална медия като Сакарнюз. Всяка обява стои до крайния си срок.</p>
+ <div class="fctl"><select id="fpr" aria-label="Приоритет"><option value="">Всеки приоритет</option><option>висок</option><option>среден</option><option>нисък</option></select><select id="fsc" aria-label="Обхват"><option value="">България, ЕС и международни</option><option>България</option><option>ЕС</option><option>Международно</option></select></div>
+ <div class="fl" id="fundlist"></div>
 </section>
 
 <section id="v-cal" class="card page" hidden>
@@ -169,7 +190,7 @@ h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;margin:0}
 </main>
 </div>
 <script>
-var news=[],meta=null,sites=[],topics={},expanded=false,LIMIT=5;
+var news=[],meta=null,sites=[],funding=[],topics={},expanded=false,LIMIT=5;
 var topics2={};
 try{topics2=JSON.parse(localStorage.getItem('topics2')||'null')||{}}catch(e){}
 try{var tl=JSON.parse(localStorage.getItem('topics')||'{}');Object.keys(tl).forEach(function(u){if(!topics2[u])topics2[u]={n:tl[u],on:true,ts:1}})}catch(e){}
@@ -192,7 +213,7 @@ function skey(n){return (n.published||n.found.slice(0,10))+n.found}
 function sofia(d,o){return new Intl.DateTimeFormat('bg-BG',Object.assign({timeZone:'Europe/Sofia'},o)).format(d)}
 function sday(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Sofia'}).format(d)}
 
-var views=[['dash','Табло','M3 11l9-8 9 8M5 10v10h14V10'],['src','Институции / източници','M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6'],['cal','Календар','M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'],['topics','Журналистически теми','M12 3l2.8 6 6.2.7-4.7 4.3 1.4 6.5L12 17.2 6.3 20.5l1.4-6.5L3 9.7 9.2 9z']];
+var views=[['dash','Табло','M3 11l9-8 9 8M5 10v10h14V10'],['src','Институции / източници','M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6'],['cal','Календар','M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'],['topics','Журналистически теми','M12 3l2.8 6 6.2.7-4.7 4.3 1.4 6.5L12 17.2 6.3 20.5l1.4-6.5L3 9.7 9.2 9z'],['fund','Финансиране','M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10.5h9M4 13.5h9']];
 function show(v){views.forEach(function(x){$('v-'+x[0]).hidden=x[0]!==v});
  Array.from($('nav').children).forEach(function(b,i){b.className=views[i][0]===v?'on':''});window.scrollTo(0,0)}
 function buildNav(){views.forEach(function(x){
@@ -238,7 +259,10 @@ function renderTopics(){
 
 function renderSources(){
  $('n-src').textContent=sites.length||'';
- $('srcs').replaceChildren.apply($('srcs'),sites.length?sites.map(function(s){var us=s.urls||[s.url];return h('div',{className:'src'},[h('b',{textContent:s.name})].concat(us.map(function(u){return h('a',{href:safe(u),target:'_blank',rel:'noopener',textContent:decodeURI(u)})})))}):[h('div',{className:'empty',textContent:'Списъкът не се зареди.'})])}
+ var row=function(s){var us=s.urls||[s.url];return h('div',{className:'src'},[h('b',{textContent:s.name})].concat(us.map(function(u){return h('a',{href:safe(u),target:'_blank',rel:'noopener',textContent:decodeURI(u)})})))};
+ var inst=sites.filter(function(s){return s.group!=='funding'}),fs=sites.filter(function(s){return s.group==='funding'});
+ var kids=inst.map(row);if(fs.length){kids.push(h('h2',{className:'srcgrp',textContent:'Финансиране за медии'}));kids=kids.concat(fs.map(row))}
+ $('srcs').replaceChildren.apply($('srcs'),sites.length?kids:[h('div',{className:'empty',textContent:'Списъкът не се зареди.'})])}
 
 function renderMeta(){
  $('t-news').textContent=news.length;$('n-dash').textContent='';
@@ -253,7 +277,7 @@ function renderMeta(){
  $('t-src').textContent=meta.sources_ok+' от '+meta.sources_total;
 }
 var calSel='',calMonth=null;
-function evMap(){var today=sday(new Date()),m={};news.forEach(function(n){(n.events||[]).forEach(function(e){if(e.date>=today){(m[e.date]=m[e.date]||[]).push(e)}})});return m}
+function evMap(){var today=sday(new Date()),m={};news.forEach(function(n){(n.events||[]).forEach(function(e){if(e.date>=today){(m[e.date]=m[e.date]||[]).push(e)}})});fundEvents().forEach(function(e){(m[e.d]=m[e.d]||[]).push({date:e.d,what:e.w})});return m}
 function renderMini(){
  var map=evMap(),today=sday(new Date());
  if(!calMonth){var t=new Date(today+'T12:00:00');calMonth=new Date(t.getFullYear(),t.getMonth(),1)}
@@ -273,6 +297,7 @@ function renderMini(){
 function renderCal(){
  var today=sday(new Date()),ev=[];
  news.forEach(function(n){(n.events||[]).forEach(function(e){if(e.date>=today)ev.push({d:e.date,w:e.what,n:n})})});
+ ev=ev.concat(fundEvents());
  ev.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
  $('n-cal').textContent=ev.length||'';
  if(calSel)ev=ev.filter(function(e){return e.d===calSel});
@@ -283,7 +308,32 @@ function renderCal(){
   kids.push(h('div',{className:'ce'},[h('b',{textContent:e.w}),h('span',{textContent:e.n.site}),h('a',{href:safe(e.n.url),target:'_blank',rel:'noopener',textContent:e.n.title})]))});
  if(calSel){var all=h('button',{type:'button',className:'more',textContent:'Покажи всички предстоящи'});all.onclick=function(){calSel='';renderCal();renderMini()};kids.unshift(all)}
  $('cal').replaceChildren.apply($('cal'),kids.length?kids:[h('div',{className:'empty',textContent:'Още няма предстоящи събития. Те се появяват, когато агентът открие дати в нови публикации.'})])}
-function renderAll(){renderFeed();renderTopics();renderCal();renderMini()}
+var PRN={'висок':1,'среден':2,'нисък':3};
+function fdays(d){if(!d)return null;return Math.round((Date.parse(d+'T12:00:00')-Date.parse(sday(new Date())+'T12:00:00'))/864e5)}
+function fundSort(a,b){var p=(PRN[a.priority]||3)-(PRN[b.priority]||3);if(p)return p;return (a.deadline||'9999')<(b.deadline||'9999')?-1:1}
+function fundCard(f){
+ var dd=fdays(f.deadline),dl=f.deadline?f.deadline.split('-').reverse().join('.'):'не е посочен';
+ var m=h('div',{className:'m'},[h('span',{className:'pr p'+(PRN[f.priority]||3),textContent:'Приоритет: '+f.priority}),h('span',{textContent:(f.funder||f.site)+' · '+f.scope}),
+  h('span',{},['Срок: ',h('span',{className:'dl'+(dd!=null&&dd<=14?' soon':''),textContent:dl+(dd!=null?(dd===0?' (днес)':' (след '+dd+' дни)'):'')})])]);
+ var kids=[m,h('h3',{},[h('a',{href:safe(f.url),target:'_blank',rel:'noopener',textContent:f.title})]),h('p',{textContent:f.summary})];
+ var ex=[];if(f.amount)ex.push('Сума: '+f.amount);if(f.who)ex.push('Кой може: '+f.who);
+ if(ex.length)kids.push(h('div',{className:'fx',textContent:ex.join(' · ')}));
+ if(f.why)kids.push(h('div',{className:'fx',textContent:'За Сакарнюз: '+f.why}));
+ var tb=h('button',{type:'button',className:'star',textContent:'＋ Задача за срока'});
+ tb.onclick=function(){try{var t='Кандидатстване: '+f.title,id=thash(t),n=Date.now();if(!tasks[id]||tasks[id].x){tasks[id]={id:id,t:t.slice(0,200),d:false,due:f.deadline||'',c:n,ts:n};saveTasks();renderTodo()}tb.textContent='✓ Добавено в задачите'}catch(e){tb.textContent='Не успях да добавя задачата'}};
+ kids.push(h('div',{className:'acts'},[tb,h('a',{className:'orig',href:safe(f.url),target:'_blank',rel:'noopener',textContent:'Отвори поканата'})]));
+ return h('article',{className:'item'},kids)}
+function renderFunding(){
+ var all=funding.slice().sort(fundSort),pr=$('fpr').value,sc=$('fsc').value;
+ $('n-fund').textContent=all.length||'';
+ var top=all.filter(function(f){return f.priority!=='нисък'}).slice(0,3);if(!top.length)top=all.slice(0,3);
+ var mk=top.map(fundCard);
+ if(all.length>top.length){var b=h('button',{type:'button',className:'more',textContent:'Виж всички обяви ('+all.length+')'});b.onclick=function(){show('fund')};mk.push(b)}
+ $('fundmini').replaceChildren.apply($('fundmini'),mk.length?mk:[h('div',{className:'item empty',textContent:'Още няма открити отворени покани. Агентът проверява източниците при всяко обхождане.'})]);
+ var rows=all.filter(function(f){return(!pr||f.priority===pr)&&(!sc||f.scope===sc)});
+ $('fundlist').replaceChildren.apply($('fundlist'),rows.length?rows.map(fundCard):[h('div',{className:'empty',textContent:all.length?'Няма обяви по този филтър.':'Още няма открити отворени покани.'})])}
+function fundEvents(){var today=sday(new Date());return funding.filter(function(f){return f.deadline&&f.deadline>=today}).map(function(f){return{d:f.deadline,w:'Краен срок за кандидатстване',n:{site:f.funder||f.site,url:f.url,title:f.title}}})}
+function renderAll(){renderFeed();renderTopics();renderCal();renderMini();renderFunding()}
 
 var SYNC={repo:'sakarnews/news-agent',branch:'tablo-danni',path:'sync/zadachi-i-temi.json',msg:'',timer:null,busy:false,again:false};
 function ghTok(){try{return localStorage.getItem('ghtoken')||''}catch(e){return ''}}
@@ -388,13 +438,14 @@ if(dedupeTasks())saveTasks(true);
 buildNav();show('dash');renderTodo();SYNC.run(false);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')SYNC.run(false)});
 setInterval(function(){if(document.visibilityState==='visible')SYNC.run(false)},120000);
-Promise.all([getJSON('news.json').catch(function(){return[]}),getJSON('meta.json').catch(function(){return null}),getJSON('sites.json').catch(function(){return[]})]).then(function(r){
+Promise.all([getJSON('news.json').catch(function(){return[]}),getJSON('meta.json').catch(function(){return null}),getJSON('sites.json').catch(function(){return[]}),getJSON('funding.json').catch(function(){return[]})]).then(function(r){
  var d0=new Date();d0.setHours(0,0,0,0);var lim=d0.getTime()-7*864e5;
  news=r[0].filter(function(n){return !(Date.parse(n.published||n.found)<lim)}).sort(function(a,b){return skey(b)<skey(a)?-1:1});
- meta=r[1];sites=r[2];
+ meta=r[1];sites=r[2];funding=Array.isArray(r[3])?r[3]:[];
 
  fill('fs',news.map(function(n){return n.site}).concat(sites.map(function(s){return s.name})));fill('ft',news.map(function(n){return n.tag}));fill('fp',news.map(function(n){return n.topic}));
  ['q','fs','ft','fp'].forEach(function(i){$(i).oninput=function(){expanded=false;renderFeed()}});
+ ['fpr','fsc'].forEach(function(i){$(i).oninput=renderFunding});
  renderMeta();renderSources();renderAll();
 });
 </script>
