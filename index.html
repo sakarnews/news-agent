@@ -114,6 +114,12 @@ h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;margin:0}
 .fx{color:var(--mu);font-size:13px}
 .fctl{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}.fctl select{min-height:44px;padding:0 12px;border:1px solid #D3D0C4;border-radius:12px;background:#fff;color:var(--tx)}
 .srcgrp{margin:22px 0 8px;font-size:17px}
+.asg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font-size:14px}
+.asg .who{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;color:var(--tx)}.asg .who.on{background:var(--tx);color:#fff;border-color:var(--tx)}
+.asg input{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 6px;font:inherit;font-size:13px;background:#fff;color:var(--tx)}
+.asg .go{border:0;border-radius:999px;padding:7px 14px;background:var(--clay);color:#fff;font-weight:700}
+.td .wh{font-style:normal;font-size:12px;color:var(--mu);white-space:nowrap}
+.td .dtrow select{height:30px;border:1px solid var(--line);border-radius:8px;padding:0 4px;font:inherit;font-size:13px;background:#fff;color:var(--tx)}
 </style>
 </head>
 <body>
@@ -194,6 +200,7 @@ var news=[],meta=null,sites=[],funding=[],topics={},expanded=false,LIMIT=5;
 var topics2={};
 try{topics2=JSON.parse(localStorage.getItem('topics2')||'null')||{}}catch(e){}
 try{localStorage.removeItem('topics')}catch(e){}  // стар формат: вече не се зарежда, за да не връща стари теми
+var TEAM=['Иван','Наташа','Михаела','Ива'];
 var TOPIC_DAYS=7;
 function pruneTopics(){var ch=false,now=Date.now();
  Object.keys(topics2).forEach(function(u){var t=topics2[u];
@@ -237,12 +244,28 @@ function card(n,inTopics){
   dr.onclick=function(){var t='Напиши чернова на материал по тази публикация.\nИзточник: '+n.site+' · '+ldate(n)+'\nЗаглавие: '+n.title+'\nРезюме: '+n.summary+'\nЛинк: '+n.url+'\nДай: заглавие, лийд, основен текст за сайта, кратък пост за Facebook и идея за видео. Само факти от източника, без измислени цитати.';
    var ok=function(){dr.textContent='✓ Копирано, поставете в чата с Claude';setTimeout(function(){dr.textContent='✍ Чернова'},5000)};
    try{navigator.clipboard.writeText(t).then(ok,function(){window.prompt('Копирайте текста:',t)})}catch(e){window.prompt('Копирайте текста:',t)}};
-  acts.push(dr)}
+  acts.push(dr);
+  var given=Object.keys(tasks).map(function(k){return tasks[k]}).filter(function(k){return!k.x&&k.who&&k.url===n.url}).map(function(k){return k.who});
+  var ab=h('button',{type:'button',className:'star',textContent:given.length?'👤 Възложено: '+given.join(', '):'👤 Възложи на колега'});
+  acts.push(ab)}
  acts.push(h('a',{className:'orig',href:safe(n.url),target:'_blank',rel:'noopener',textContent:'Отвори оригинала'}));
  return h('article',{className:'item'},[
   h('div',{className:'m'},[n.urgent?h('span',{className:'pill',textContent:'Спешно'}):null,h('span',{textContent:n.site+' · '+n.tag+' · '+ldate(n)})]),
   h('h3',{},[h('a',{href:safe(n.url),target:'_blank',rel:'noopener',textContent:n.title})]),
-  h('p',{textContent:n.summary}),h('div',{className:'acts'},acts)])}
+  h('p',{textContent:n.summary}),h('div',{className:'acts'},acts)].concat(on?[assignBox(n,ab)]:[]))}
+function assignBox(n,ab){
+ var sel='',box=h('div',{className:'asg',hidden:true}),dt=h('input',{type:'date'}),msg=h('span',{className:'fx'});
+ dt.setAttribute('aria-label','Срок');
+ var chips=TEAM.map(function(w){var b=h('button',{type:'button',className:'who',textContent:w});b.onclick=function(){sel=w;chips.forEach(function(c){c.className='who'+(c===b?' on':'')})};return b});
+ var go=h('button',{type:'button',className:'go',textContent:'Възложи и изпрати имейл'});
+ go.onclick=function(){if(!sel){msg.textContent='Изберете колега.';return}
+  var t=('Тема: '+n.title).slice(0,200),id=thash(t+'|'+sel),now=Date.now();
+  if(tasks[id]&&!tasks[id].x){msg.textContent=sel+' вече има тази задача.';return}
+  tasks[id]={id:id,t:t,d:false,due:dt.value||'',c:now,ts:now,who:sel,url:n.url,src:n.site+' · '+ldate(n),sum:(n.summary||'').slice(0,600)};
+  saveTasks();renderTodo();renderAll()};
+ ab.onclick=function(){box.hidden=!box.hidden};
+ box.append.apply(box,[h('b',{textContent:'Кой да поеме темата?'})].concat(chips,[h('span',{textContent:'Срок:'}),dt,go,msg,h('div',{className:'fx',style:'flex-basis:100%',textContent:'Колегата получава имейл с темата до около 15 минути след възлагането.'})]));
+ return box}
 
 function renderFeed(){
  var q=$('q').value.toLowerCase(),s=$('fs').value,t=$('ft').value,p=$('fp').value;
@@ -406,9 +429,10 @@ function renderTodo(){
  var today=sday(new Date());
  var inp=h('input',{type:'text',placeholder:'Нова задача...',maxLength:200}),dt=h('input',{type:'date'}),add=h('button',{type:'submit',textContent:'+'});
  inp.setAttribute('aria-label','Нова задача');dt.setAttribute('aria-label','Срок');add.setAttribute('aria-label','Добави задача');
- var f=h('form',{},[inp,add]),f2=h('div',{className:'dtrow'},[h('span',{textContent:'Срок:'}),dt]);
+ var ws=h('select',{},[h('option',{value:'',textContent:'За мен'})].concat(TEAM.map(function(w){return h('option',{value:w,textContent:w})})));ws.setAttribute('aria-label','Възложи на');
+ var f=h('form',{},[inp,add]),f2=h('div',{className:'dtrow'},[h('span',{textContent:'Срок:'}),dt]),f3=h('div',{className:'dtrow'},[h('span',{textContent:'Кой:'}),ws]);
  f.onsubmit=function(e){e.preventDefault();var t=inp.value.trim();if(!t)return;var id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n=Date.now();
-  tasks[id]={id:id,t:t,d:false,due:dt.value||'',c:n,ts:n};saveTasks();renderTodo()};
+  tasks[id]={id:id,t:t,d:false,due:dt.value||'',c:n,ts:n};if(ws.value)tasks[id].who=ws.value;saveTasks();renderTodo()};
  var list=Object.keys(tasks).map(function(k){return tasks[k]}).filter(function(k){return!k.x});
  list.sort(function(a,b){if(a.d!==b.d)return a.d?1:-1;var x=a.due||'9999',y=b.due||'9999';return x<y?-1:x>y?1:(b.c||0)-(a.c||0)});
  var ul=h('ul',{},list.map(function(k){
@@ -417,8 +441,8 @@ function renderTodo(){
   var x=h('button',{type:'button',textContent:'×'});x.setAttribute('aria-label','Изтрий задачата');
   x.onclick=function(){k.x=true;k.ts=Date.now();saveTasks();renderTodo()};
   var over=!k.d&&k.due&&k.due<today;
-  return h('li',{className:k.d?'done':''},[c,h('span',{textContent:k.t}),k.due?h('em',{className:'due'+(over?' over':''),textContent:dueFmt(k.due)}):null,x])}));
- var kids=[h('h4',{textContent:'Задачи'}),f,f2,ul];
+  return h('li',{className:k.d?'done':''},[c,h('span',{},[k.url?h('a',{href:safe(k.url),target:'_blank',rel:'noopener',textContent:k.t}):k.t,k.who?h('em',{className:'wh',textContent:' · '+k.who}):null]),k.due?h('em',{className:'due'+(over?' over':''),textContent:dueFmt(k.due)}):null,x])}));
+ var kids=[h('h4',{textContent:'Задачи'}),f,f2,f3,ul];
  if(list.some(function(k){return k.d})){var cl=h('button',{type:'button',className:'clr',textContent:'Изчисти изпълнените'});cl.onclick=function(){list.forEach(function(k){if(k.d){k.x=true;k.ts=Date.now()}});saveTasks();renderTodo()};kids.push(cl)}
  else if(!list.length)kids.push(h('div',{className:'hint',textContent:'Записвайте тук задачи. Пазят се в този браузър.'}));
  var ex=h('button',{type:'button',className:'clr',textContent:'Копирай (архив)'}),im=h('button',{type:'button',className:'clr',textContent:'Върни от архив'});
