@@ -1,0 +1,50 @@
+name: task-mailer-instant
+
+# Този файл стои в клона tablo-danni. Пуска се веднага, щом панелът запише
+# задачите (възлагане от „Възложи на колега“ или от полето „Кой:“),
+# и праща имейла до около минута. Кодът се взима от клона main.
+on:
+  push:
+    branches: [tablo-danni]
+    paths: ["sync/zadachi-i-temi.json"]
+
+permissions:
+  contents: write
+
+concurrency: task-mailer
+
+jobs:
+  mail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: code
+      - uses: actions/checkout@v4
+        with:
+          ref: tablo-danni
+          path: data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send emails
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          TEAM_EMAILS: ${{ secrets.TEAM_EMAILS }}
+        run: python code/mailer.py data/sync
+      - name: Save sent list
+        working-directory: data
+        run: |
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add sync/izprateni.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "изпратени имейли"
+          for i in 1 2 3 4; do
+            git pull --rebase origin tablo-danni && git push origin HEAD:tablo-danni && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          exit 1
