@@ -193,14 +193,16 @@ h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;margin:0}
 var news=[],meta=null,sites=[],funding=[],topics={},expanded=false,LIMIT=5;
 var topics2={};
 try{topics2=JSON.parse(localStorage.getItem('topics2')||'null')||{}}catch(e){}
-try{var tl=JSON.parse(localStorage.getItem('topics')||'{}');Object.keys(tl).forEach(function(u){if(!topics2[u])topics2[u]={n:tl[u],on:true,ts:1}})}catch(e){}
+try{localStorage.removeItem('topics')}catch(e){}  // стар формат: вече не се зарежда, за да не връща стари теми
 var TOPIC_DAYS=7;
 function pruneTopics(){var ch=false,now=Date.now();
  Object.keys(topics2).forEach(function(u){var t=topics2[u];
-  if(!(t.ts>1e12)){t.ts=now;ch=true}  // стар запис без дата: часовникът тръгва от сега
+  if(!(t.ts>1e12)){t.on=false;t.ts=now;ch=true}  // стар запис без дата: маха се и на всички устройства
   else if(now-t.ts>30*864e5){delete topics2[u];ch=true}});
  return ch}
-function rebuildTopics(){topics={};var now=Date.now();Object.keys(topics2).forEach(function(u){var t=topics2[u];if(t.on&&now-t.ts<TOPIC_DAYS*864e5)topics[u]=t.n})}
+var TOPIC_MAX_AGE=30;  // публикация, по-стара от 30 дни, не се показва като тема
+function pubAge(n){var d=Date.parse(((n&&(n.published||(n.found||'').slice(0,10)))||'')+'T12:00:00');return isNaN(d)?0:(Date.now()-d)/864e5}
+function rebuildTopics(){topics={};var now=Date.now();Object.keys(topics2).forEach(function(u){var t=topics2[u];if(t.on&&now-t.ts<TOPIC_DAYS*864e5&&pubAge(t.n)<=TOPIC_MAX_AGE)topics[u]=t.n})}
 if(pruneTopics()){try{localStorage.setItem('topics2',JSON.stringify(topics2))}catch(e){}}
 rebuildTopics();
 var $=function(i){return document.getElementById(i)};
@@ -346,7 +348,7 @@ function mergeDoc(d){
  var rt=d.tasks||{},rp=d.topics||{};
  Object.keys(rt).forEach(function(k){var r=rt[k],l=tasks[k];if(!l||(r.ts||0)>(l.ts||0)){tasks[k]=r;pulled=true}});
  Object.keys(tasks).forEach(function(k){var r=rt[k];if(!r||(tasks[k].ts||0)>(r.ts||0))pushNeeded=true});
- Object.keys(rp).forEach(function(u){var r=rp[u],l=topics2[u];if(!l||(r.ts||0)>(l.ts||0)){topics2[u]=r;pulled=true}});
+ Object.keys(rp).forEach(function(u){var r=rp[u],l=topics2[u];if(!(r.ts>1e12)||(!r.on&&Date.now()-r.ts>30*864e5))return;if(!l||(r.ts||0)>(l.ts||0)){topics2[u]=r;pulled=true}});
  Object.keys(topics2).forEach(function(u){var r=rp[u];if(!r||(topics2[u].ts||0)>(r.ts||0))pushNeeded=true});
  if(dedupeTasks()){pulled=true;pushNeeded=true}
  if(pruneTopics()){pulled=true;pushNeeded=true}
